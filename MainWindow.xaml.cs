@@ -44,11 +44,12 @@ namespace szabo_DartsWPF
             LoadPlayers();
         }
 
-        public async void LoadPlayers() 
+        public async Task LoadPlayers()
         {
             try
             {
                 jatekosok = await client.GetFromJsonAsync<List<Player>>(url);
+                dataGrid.ItemsSource = null;
                 dataGrid.ItemsSource = jatekosok;
             }
             catch (Exception ex)
@@ -105,9 +106,48 @@ namespace szabo_DartsWPF
             }
         }
 
-        private void modositas(object sender, RoutedEventArgs e)
+        private async void modositas(object sender, RoutedEventArgs e)
         {
+            if (dataGrid.SelectedItem is not Player kivalasztott)
+            {
+                MessageBox.Show("Nincs kiválasztva a játékos!");
+                return;
+            }
 
+            if (!int.TryParse(gyozelmek.Text, out int ujGyozelmek) || ujGyozelmek < 0)
+            {
+                MessageBox.Show("Érvényes, nem negatív egész számot adj meg!");
+                return;
+            }
+
+            try
+            {
+                Player modositott = new Player(
+                    kivalasztott.id,
+                    kivalasztott.name,
+                    kivalasztott.birth_date,
+                    ujGyozelmek,
+                    kivalasztott.profile_url,
+                    kivalasztott.image_url
+                );
+
+                var response = await client.PutAsJsonAsync(url + $"/{kivalasztott.id}",modositott);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    MessageBox.Show("Sikeres módosítás!");
+
+                    await LoadPlayers();
+                }
+                else
+                {
+                    MessageBox.Show("Sikertelen módosítás! HTTP-kód: " + response.StatusCode);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
         }
     }
 }
