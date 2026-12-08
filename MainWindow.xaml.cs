@@ -1,6 +1,7 @@
 ﻿using System.Net.Http;
 using System.Net.Http.Json;
 using System.Text;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -64,6 +65,41 @@ namespace szabo_DartsWPF
                 kep.Source = new BitmapImage(new Uri(p.image_url));
                 nev.Content = p.name;
             }
+        }
+
+        private async void hozzaadas(object sender, RoutedEventArgs e)
+        {
+            try 
+            {
+                Player player = new Player(-1, "Szabó Levenete Balázs", "2007-05-08", 100, "https://hu.wikipedia.org/wiki/G%C3%A1sp%C3%A1r_Laci", "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSO4k6qBEOtCHG76fEj-LSD-TusYkMYhYpjVLJM4OpyLU8lxLvsRKtLD_w&s=10");
+                var t = await client.PostAsJsonAsync(url, player);
+                LoadPlayers();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"{ex.Message}");
+            }
+        }
+
+        private async void torles(object sender, RoutedEventArgs e)
+        {
+            if (dataGrid.SelectedItem is Player)
+            {
+                try
+                {
+                    Player player = dataGrid.SelectedItem as Player;
+                    var t = await client.DeleteAsync(url + $"/{player.id}");
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(ex.Message);
+                }
+            }
+        }
+
+        private void modositas(object sender, RoutedEventArgs e)
+        {
+
         }
     }
 }
