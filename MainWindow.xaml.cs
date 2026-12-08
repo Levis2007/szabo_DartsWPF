@@ -59,11 +59,19 @@ namespace szabo_DartsWPF
 
         private void kivalasztas(object sender, SelectionChangedEventArgs e)
         {
-            if (dataGrid.SelectedItem is Player)
+            if (dataGrid.SelectedItem is Player player)
             {
-                Player p = dataGrid.SelectedItem as Player;
-                kep.Source = new BitmapImage(new Uri(p.image_url));
-                nev.Content = p.name;
+                nev.Content = player.name;
+                gyozelmek.Text = player.world_ch_won.ToString();
+
+                if (!string.IsNullOrEmpty(player.image_url))
+                {
+                    kep.Source = new BitmapImage(new Uri(player.image_url));
+                }
+                else
+                {
+                    kep.Source = null;
+                }
             }
         }
 
