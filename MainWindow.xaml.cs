@@ -56,6 +56,14 @@ namespace szabo_DartsWPF
             }
         }
 
-
+        private void kivalasztas(object sender, SelectionChangedEventArgs e)
+        {
+            if (dataGrid.SelectedItem is Player)
+            {
+                Player p = dataGrid.SelectedItem as Player;
+                kep.Source = new BitmapImage(new Uri(p.image_url));
+                nev.Content = p.name;
+            }
+        }
     }
 }
